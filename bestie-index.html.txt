@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> Emoji Memory Game 💖</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    h1, h2 {
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    /* Move Counter */
+    .move-counter {
+      position: fixed;
+      top: 15px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.3);
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-weight: bold;
+      color: #fff;
+      font-size: 1.1rem;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      display: none;
+    }
+
+    /* Intro Page */
+    .intro-page, .level2-page, .congrats-page {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+      z-index: 10;
+      text-align: center;
+    }
+
+    .btn {
+      margin-top: 20px;
+      padding: 12px 25px;
+      background: white;
+      color: #ff4081;
+      border: none;
+      border-radius: 30px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #fff0f5;
+      transform: scale(1.05);
+    }
+
+    /* Game Board */
+    .game-board {
+      display: none;
+      grid-template-columns: repeat(4, 80px);
+      grid-gap: 12px;
+      margin-top: 20px;
+    }
+
+    .card {
+      width: 80px;
+      height: 80px;
+      perspective: 600px;
+      cursor: pointer;
+    }
+
+    .inner-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+      border-radius: 12px;
+    }
+
+    .flipped .inner-card {
+      transform: rotateY(180deg);
+      box-shadow: 0 0 20px 5px rgba(255, 105, 180, 0.6);
+    }
+
+    .front, .back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+      background: white;
+    }
+
+    .back {
+      transform: rotateY(180deg);
+    }
+
+    .matched .inner-card {
+      box-shadow: 0 0 20px 5px rgba(255, 223, 186, 0.8);
+    }
+
+    /* Hearts animation for congrats */
+    .heart {
+      position: absolute;
+      color: red;
+      font-size: 2rem;
+      animation: float 5s linear infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-600px) scale(1.5); opacity: 0; }
+    }
+
+    @media (max-width: 500px) {
+      .game-board {
+        grid-template-columns: repeat(4, 60px);
+        grid-gap: 8px;
+      }
+      .card {
+        width: 60px;
+        height: 60px;
+      }
+      .front, .back {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Move Counter -->
+  <div class="move-counter">Moves: 0</div>
+
+  <!-- Intro Page -->
+  <div class="intro-page">
+    <h2>💖 A person who is very special for mehh 💖</h2>
+    <button class="btn start-btn">Start Game 🎮</button>
+  </div>
+
+  <h1 style="display:none;">🎉 Emoji Memory Game 🎉</h1>
+  <div class="game-board"></div>
+
+  <!-- Level 2 Page -->
+  <div class="level2-page" style="display:none;">
+    <h2>Do you love me as a frnd 👀🫀</h2>
+    <div>
+      <button class="btn yes-btn">Yes ✅</button>
+      <button class="btn no-btn">No ❌</button>
+    </div>
+    <p class="level2-msg" style="margin-top:15px; color:#fff8dc;"></p>
+  </div>
+
+  <!-- Congrats Page -->
+  <div class="congrats-page" style="display:none; flex-direction:column;">
+    <h2>🎉 Huge Congratulations 🎉</h2>
+    <p style="max-width:80%; color:#fff8dc;">You said YES! 😍💖<br>I am always with you myy betu 💞</p>
+  </div>
+
+  <script>
+    const emojis  = ["💖","😹","🦎","🍫","🍧","🎶","👀","🦋"];
+    let gameGrid = [...emojis, ...emojis].sort(() => 0.5 - Math.random());
+
+    const board = document.querySelector('.game-board');
+    const startBtn = document.querySelector('.start-btn');
+    const introPage = document.querySelector('.intro-page');
+    const title = document.querySelector('h1');
+    const level2Page = document.querySelector('.level2-page');
+    const level2Msg = document.querySelector('.level2-msg');
+    const yesBtn = document.querySelector('.yes-btn');
+    const noBtn = document.querySelector('.no-btn');
+    const congratsPage = document.querySelector('.congrats-page');
+    const moveCounter = document.querySelector('.move-counter');
+
+    let firstCard = null;
+    let lockBoard = false;
+    let matchedPairs = 0;
+    let noClickCount = 0; // Track how many times "No" is clicked
+    let moves = 0; // Move counter
+
+    function createBoard() {
+      gameGrid.forEach((emoji) => {
+        const card = document.createElement('div');
+        card.classList.add('card');
+        card.dataset.emoji = emoji;
+
+        card.innerHTML = `
+          <div class="inner-card">
+            <div class="front">❓</div>
+            <div class="back">${emoji}</div>
+          </div>
+        `;
+
+        card.addEventListener('click', flipCard);
+        board.appendChild(card);
+      });
+    }
+
+    function flipCard() {
+      if (lockBoard || this.classList.contains('flipped')) return;
+      this.classList.add('flipped');
+
+      if (!firstCard) {
+        firstCard = this;
+        return;
+      }
+
+      // Count a move when second card is flipped
+      moves++;
+      moveCounter.textContent = "Moves: " + moves;
+
+      if (firstCard.dataset.emoji === this.dataset.emoji) {
+        firstCard.classList.add('matched');
+        this.classList.add('matched');
+        matchedPairs++;
+
+        if (matchedPairs === emojis.length) {
+          setTimeout(() => {
+            title.style.display = 'none';
+            board.style.display = 'none';
+            moveCounter.style.display = 'none';
+            level2Page.style.display = 'flex';
+          }, 500);
+        }
+        firstCard = null;
+      } else {
+        lockBoard = true;
+        setTimeout(() => {
+          firstCard.classList.remove('flipped');
+          this.classList.remove('flipped');
+          firstCard = null;
+          lockBoard = false;
+        }, 1000);
+      }
+    }
+
+    createBoard();
+
+    startBtn.addEventListener('click', () => {
+      introPage.style.display = 'none';
+      title.style.display = 'block';
+      board.style.display = 'grid';
+      moveCounter.style.display = 'block'; // Show move counter
+    });
+
+    noBtn.addEventListener('click', () => {
+      noClickCount++;
+
+      if (noClickCount === 1) {
+        level2Msg.textContent = "😏 Think it again...";
+      } else if (noClickCount === 2) {
+        level2Msg.textContent = "🙁 Are you sure?";
+      } else {
+        level2Msg.textContent = "😭 Plz tap YES";
+      }
+    });
+
+    yesBtn.addEventListener('click', () => {
+      level2Page.style.display = 'none';
+      congratsPage.style.display = 'flex';
+      launchHearts();
+    });
+
+    // Heart animation
+    function launchHearts() {
+      for (let i = 0; i < 50; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.textContent = '💖';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = 3 + Math.random() * 2 + 's';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 5000);
+      }
+    }
+  </script>
+
+</body>
+</html>
